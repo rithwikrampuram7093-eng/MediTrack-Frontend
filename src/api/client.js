@@ -4,7 +4,7 @@ import { normalizeApiBaseUrl } from '../utils/routing';
 export const API_BASE_URL = normalizeApiBaseUrl(
   import.meta.env.VITE_API_URL,
   import.meta.env.PROD
-    ? 'https://meditrack-epqy.onrender.com'
+    ? 'https://meditrack1-1.onrender.com'
     : 'http://localhost:5000'
 );
 
