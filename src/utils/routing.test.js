@@ -10,12 +10,25 @@ import {
   parseHashRoute,
   resolveEffectiveRoute,
 } from './routing.js';
+import { normalizeAuthResponse } from './auth.js';
 
 test('login redirects each role to the correct dashboard route', () => {
   assert.equal(getRoleDashboardName('admin'), 'dashboard');
+  assert.equal(getRoleDashboardName('Admin'), 'dashboard');
   assert.equal(getRoleDashboardName('patient'), 'portal-overview');
   assert.equal(getRoleDashboardName('doctor'), 'doctor-dashboard');
   assert.equal(getRoleDashboardName('receptionist'), 'receptionist-dashboard');
+});
+
+test('backend auth envelopes are unwrapped and backend role casing is normalized', () => {
+  assert.deepEqual(
+    normalizeAuthResponse({
+      success: true,
+      message: 'Signed in',
+      data: { token: 'test-token', user: { name: 'Admin', role: 'Admin' } },
+    }),
+    { token: 'test-token', user: { name: 'Admin', role: 'admin' } }
+  );
 });
 
 test('hash parsing preserves existing dashboard and protected routes', () => {

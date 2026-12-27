@@ -1,5 +1,6 @@
 import { authStorage } from '../utils/storage';
 import { normalizeApiBaseUrl } from '../utils/routing';
+import { normalizeAuthResponse } from '../utils/auth';
 
 export const API_BASE_URL = normalizeApiBaseUrl(
   import.meta.env.VITE_API_URL,
@@ -87,14 +88,14 @@ export const authApi = {
     return request('/api/auth/register', {
       method: 'POST',
       body: payload,
-    });
+    }).then(normalizeAuthResponse);
   },
 
   login(payload) {
     return request('/api/auth/login', {
       method: 'POST',
       body: payload,
-    });
+    }).then(normalizeAuthResponse);
   },
 
   getCurrentUser() {

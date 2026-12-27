@@ -5,6 +5,10 @@ export const ROLE_DASHBOARD_NAMES = {
   receptionist: 'receptionist-dashboard',
 };
 
+export function normalizeRole(role) {
+  return typeof role === 'string' ? role.trim().toLowerCase() : '';
+}
+
 export function normalizeApiBaseUrl(value, fallback = 'http://localhost:5000') {
   const configured = typeof value === 'string' ? value.trim() : '';
   return (configured || fallback)
@@ -13,7 +17,7 @@ export function normalizeApiBaseUrl(value, fallback = 'http://localhost:5000') {
 }
 
 export function getRoleDashboardName(role) {
-  return ROLE_DASHBOARD_NAMES[role] || 'login';
+  return ROLE_DASHBOARD_NAMES[normalizeRole(role)] || 'login';
 }
 
 export function parseHashRoute(hash = window.location.hash) {
@@ -146,7 +150,7 @@ const ROLE_ALLOWED_ROUTES = {
 export function isRouteAllowed(role, routeName) {
   if (!role || !routeName) return false;
   if (COMMON_AUTHENTICATED_ROUTES.has(routeName)) return true;
-  return ROLE_ALLOWED_ROUTES[role]?.has(routeName) || false;
+  return ROLE_ALLOWED_ROUTES[normalizeRole(role)]?.has(routeName) || false;
 }
 
 export function resolveEffectiveRoute({ isAuthenticated, user, route }) {
@@ -160,7 +164,8 @@ export function resolveEffectiveRoute({ isAuthenticated, user, route }) {
     return { name: 'login', entityId: null };
   }
 
-  const dashboardName = getRoleDashboardName(user.role);
+  const role = normalizeRole(user.role);
+  const dashboardName = getRoleDashboardName(role);
   if (!route.name || route.name === 'login' || route.name === 'register') {
     return { name: dashboardName, entityId: null };
   }
@@ -169,7 +174,7 @@ export function resolveEffectiveRoute({ isAuthenticated, user, route }) {
     return { name: dashboardName, entityId: null };
   }
 
-  if (!isRouteAllowed(user.role, route.name)) {
+  if (!isRouteAllowed(role, route.name)) {
     return { name: dashboardName, entityId: null };
   }
 

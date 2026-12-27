@@ -1,3 +1,5 @@
+import { normalizeUser } from './auth';
+
 const TOKEN_KEY = 'meditrack_token';
 const USER_KEY = 'meditrack_user';
 
@@ -15,7 +17,7 @@ export const authStorage = {
   getUser() {
     try {
       const raw = window.sessionStorage.getItem(USER_KEY);
-      return raw ? JSON.parse(raw) : null;
+      return raw ? normalizeUser(JSON.parse(raw)) : null;
     } catch {
       return null;
     }
