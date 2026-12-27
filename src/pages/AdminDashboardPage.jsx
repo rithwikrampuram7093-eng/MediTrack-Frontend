@@ -46,25 +46,21 @@ export function AdminDashboardPage({ user, onNavigate }) {
     }
 
     try {
-      const [ovRes, trRes, patRes, deptRes, docRes, actRes, audRes] =
-        await Promise.all([
-          analyticsApi.getOverview(rangeParams),
-          analyticsApi.getTrends(rangeParams),
-          analyticsApi.getPatients({ ...rangeParams, page: 1, limit: 10 }),
-          analyticsApi.getDepartments(rangeParams),
-          analyticsApi.getDoctors(rangeParams),
-          analyticsApi.getActivity({ ...rangeParams, page: activityPage, limit: 10 }),
-          analyticsApi.getAuditLogs({ page: auditPage, limit: 10 }),
-        ]);
+      const dashboard = await analyticsApi.getDashboard({
+        ...rangeParams,
+        activityPage,
+        auditPage,
+        pageSize: 10,
+      });
 
       startTransition(() => {
-        setOverview(ovRes.overview);
-        setTrends(trRes.trends);
-        setPatientAnalytics(patRes);
-        setDeptAnalytics(deptRes.departments || []);
-        setDoctorAnalytics(docRes.doctors || []);
-        setActivity(actRes);
-        setAuditLogs(audRes);
+        setOverview(dashboard.overview);
+        setTrends(dashboard.trends);
+        setPatientAnalytics(dashboard.patientAnalytics);
+        setDeptAnalytics(dashboard.deptAnalytics || []);
+        setDoctorAnalytics(dashboard.doctorAnalytics || []);
+        setActivity(dashboard.activity);
+        setAuditLogs(dashboard.auditLogs);
         setError('');
       });
     } catch (requestError) {
