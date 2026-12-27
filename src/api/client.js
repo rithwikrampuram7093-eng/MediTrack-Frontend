@@ -1,6 +1,7 @@
 import { authStorage } from '../utils/storage';
 import { normalizeApiBaseUrl } from '../utils/routing';
 import { normalizeAuthResponse } from '../utils/auth';
+import { paginateStaffAccounts } from '../utils/staff';
 
 export const API_BASE_URL = normalizeApiBaseUrl(
   import.meta.env.VITE_API_URL,
@@ -219,14 +220,20 @@ export const departmentApi = {
 };
 
 export const userApi = {
-  getAll(params = {}) {
-    return request(`/api/users${queryString(params)}`, { auth: true });
+  async getAll(params = {}) {
+    const response = await request('/api/staff', { auth: true });
+    const accounts = response?.success === true ? response.data : response;
+    return paginateStaffAccounts(accounts, params);
   },
 
   createStaff(payload) {
-    return request('/api/users', {
+    const role = String(payload.role || '');
+    return request('/api/staff', {
       method: 'POST',
-      body: payload,
+      body: {
+        ...payload,
+        role: role ? `${role[0].toUpperCase()}${role.slice(1).toLowerCase()}` : role,
+      },
       auth: true,
     });
   },
